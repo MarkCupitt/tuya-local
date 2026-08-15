@@ -26,6 +26,23 @@ entities:
         type: base64
         optional: true
         force: true
+        # DPS 6 packs phase A voltage, current, and power into a single
+        # base64 blob. Three protocol versions have been observed in the
+        # wild across firmware updates:
+        #
+        # v00 (8 bytes, no header):
+        #   V(2B, 0.1V) + I(3B, 0.001A) + P(3B, raw W)
+        #
+        # v01 (17 bytes, framed):
+        #   [0x01][0x0F] + V(2B, 0.1V) + I(3B, 0.001A) + P(3B, raw W) + 7B padding
+        #
+        # v02 (18 bytes, framed + sign bitmap):
+        #   [0x02][0x0F] + V(2B, 0.1V) + I(3B, 0.001A) + P(3B, raw W) + 7B padding + 1B sign
+        #   sign bit 0: current negative, bit 1: power negative
+        #
+        # The masks below handle v00 only. v01/v02 require header-aware
+        # parsing that the current mask infrastructure does not support.
+        # See: https://github.com/make-all/tuya-local/issues for discussion.
       - id: 19
         name: breaker_number
         type: string
